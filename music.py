@@ -12,7 +12,7 @@ import rose
 
 RATE = 44100
 FIRST_BAR = rose.T_SPLIT - 0.05          # the heart splits on the first chord
-TOTAL = rose.DURATION
+TOTAL = rose.DURATION - rose.HOLD_TIME
 rng = np.random.default_rng(7)
 
 # Fit whole bars between the heart and the moment the letter turns into a rose.

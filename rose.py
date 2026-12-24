@@ -36,9 +36,10 @@ GLYPHS = "01{}[]()<>=+*#%&@$rose"        # characters the rose is made of
 LETTER_GLYPHS = "iloveyou"               # characters the envelope is made of
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
-ROSE_TIME = 12.0                         # seconds for the rose part
+ROSE_TIME = 12.0                         # seconds for the rose to grow and open
+HOLD_TIME = 11.3                         # extra seconds of spinning, ends on a pause in the song
 READ_TIME = 1.2                          # pause after the letter is written
-SPIN = 200.0                             # degrees turned over the whole clip
+SPIN = 200.0                             # degrees turned during ROSE_TIME
 PETALS = 34
 FALLING = 20
 SEED = 42
@@ -324,7 +325,7 @@ T_SPLIT, T_FLAP, T_RISE, T_TYPE = 1.4, 2.0, 2.6, 3.5
 TYPE_SPEED = 22                          # characters per second
 T_DISSOLVE = T_TYPE + sum(map(len, LETTER)) / TYPE_SPEED + READ_TIME
 T_ROSE = T_DISSOLVE - 0.2                # the stem starts growing here
-DURATION = T_ROSE + ROSE_TIME
+DURATION = T_ROSE + ROSE_TIME + HOLD_TIME
 
 ENV_W, ENV_H = 620, 400                  # envelope size in pixels at 1080 wide
 PAPER_W, LINE_H = 530, 62
@@ -566,7 +567,7 @@ def rose_parts(t):
         head = [rose_petal(i, bloom) for i in range(PETALS)] + sepals(bloom)
         neck = np.array([0, -0.36, 0])
         parts += [((p - neck) * appear + neck, n, c, s) for p, n, c, s in head]
-    turn = rot_y(math.radians(SPIN * (k - 1)) + 0.12)
+    turn = rot_y(math.radians(SPIN * (t / ROSE_TIME - 1)) + 0.12)
     sway = rot_x(0.02 * math.sin(1.2 * t))
     return [moved(q, sway @ turn, 0) for q in parts]
 
@@ -618,7 +619,7 @@ def music_options():
     if not os.path.exists(song):
         print(f"No {MUSIC} next to rose.py, so the video will be silent")
         return []
-    fade = f"afade=t=in:d=0.3,volume=0.85,apad,afade=t=out:st={DURATION - 1.6:.2f}:d=1.6"
+    fade = f"afade=t=in:d=0.3,volume=0.85,apad,afade=t=out:st={DURATION - 1.3:.2f}:d=1.3"
     return ["-ss", str(MUSIC_START), "-i", song, "-map", "0:v", "-map", "1:a", "-af", fade,
             "-c:a", "aac", "-b:a", "192k", "-t", f"{int(DURATION * FPS) / FPS:.3f}"]
 
