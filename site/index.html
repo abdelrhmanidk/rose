@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>A letter for you</title>
+<meta name="claude:search" content="A full-screen animated love letter on black. Tap the envelope sealed with a red heart; it opens, a short message types itself, then the letter turns into a blooming 3D rose drawn with text characters. An interactive greeting card.">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage {
+    position: fixed; inset: 0; margin: auto; padding: 0; border: 0; background: #000;
+    height: min(100dvh, 177.78vw); aspect-ratio: 9 / 16;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  #stage:focus { outline: none; }
+  #stage:focus-visible #hint { outline: 1px solid #e0a0a8; outline-offset: 10px; }
+  video, #cover { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #cover { transition: opacity .25s; }
+  .playing #cover, .ended #cover { opacity: 0; }
+  #hint {
+    position: absolute; left: 50%; top: 68%; transform: translateX(-50%);
+    font: 400 clamp(13px, 2dvh, 18px)/1.4 ui-monospace, Menlo, Consolas, monospace;
+    color: #d8d2c6; white-space: nowrap; transition: opacity .5s;
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+  .playing #hint { opacity: 0; animation: none; }
+  .ended #hint { top: 90%; }
+  @keyframes breathe { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { #hint { animation: none; } }
+</style>
+</head>
+<body>
+<button id="stage" type="button" aria-label="Open the letter">
+  <video id="film" src="rose.mp4" playsinline muted preload="auto"></video>
+  <img id="cover" src="cover.jpg" alt="An envelope sealed with a red heart">
+  <span id="hint">tap to open</span>
+</button>
+<script>
+  const stage = document.getElementById('stage');
+  const film = document.getElementById('film');
+  const hint = document.getElementById('hint');
+
+  stage.addEventListener('click', async () => {
+    if (stage.className === 'playing') return;
+    if (film.ended) film.currentTime = 0;
+    try {
+      await film.play();
+      stage.className = 'playing';
+    } catch (err) {
+      hint.textContent = 'could not play, tap to try again';
+    }
+  });
+  film.addEventListener('ended', () => {   // stay on the open rose
+    hint.textContent = 'read it again';
+    stage.setAttribute('aria-label', 'Read the letter again');
+    stage.className = 'ended';
+  });
+</script>
+</body>
+</html>
