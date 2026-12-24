@@ -21,7 +21,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 # ------------------------------------------------------------------ settings
-INTRO = "coded a love letter in Python."  # small text above the envelope ("" for none)
+INTRO = ""                               # small text above the envelope ("" for none)
+MUSIC = "music.mp3"                      # any song file next to this script ("" for none)
+MUSIC_START = 0.0                        # second of the song to begin at
 LETTER = [                               # one string per line, the last one is red
     "If I could give you one thing,",
     "I'd let you see yourself",
@@ -608,6 +610,16 @@ def find_ffmpeg():
         raise SystemExit("ffmpeg not found. Install it, or run: pip install imageio-ffmpeg")
 
 
+def music_options():
+    """ffmpeg settings that add the song and fade it out at the end."""
+    song = os.path.join(os.path.dirname(os.path.abspath(__file__)), MUSIC)
+    if not MUSIC or not os.path.exists(song):
+        return []
+    fade = f"apad,afade=t=out:st={DURATION - 1.6:.2f}:d=1.6"
+    return ["-ss", str(MUSIC_START), "-i", song, "-map", "0:v", "-map", "1:a", "-af", fade,
+            "-c:a", "aac", "-b:a", "192k", "-t", f"{int(DURATION * FPS) / FPS:.3f}"]
+
+
 def main():
     ap = argparse.ArgumentParser(description="Render a rose made of code characters.")
     ap.add_argument("-o", "--out", default="rose.mp4")
@@ -627,7 +639,7 @@ def main():
     w, h = int(WIDTH * scale) // 2 * 2, int(HEIGHT * scale) // 2 * 2
     total = int(DURATION * FPS)
     cmd = [find_ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "17",
+           "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", *music_options(), "-c:v", "libx264", "-crf", "17",
            "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", args.out]
     start = time.time()
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
