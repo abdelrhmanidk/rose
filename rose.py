@@ -22,8 +22,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 # ------------------------------------------------------------------ settings
 INTRO = ""                               # small text above the envelope ("" for none)
-MUSIC = "music.mp3"                      # any song file next to this script ("" for none)
-MUSIC_START = 0.0                        # second of the song to begin at
+MUSIC = "song.mp3"                       # any song file next to this script ("" for none)
+MUSIC_START = 135.6                      # song comes in at 2:17, as the heart splits
 LETTER = [                               # one string per line, the last one is red
     "If I could give you one thing,",
     "I'd let you see yourself",
@@ -613,9 +613,12 @@ def find_ffmpeg():
 def music_options():
     """ffmpeg settings that add the song and fade it out at the end."""
     song = os.path.join(os.path.dirname(os.path.abspath(__file__)), MUSIC)
-    if not MUSIC or not os.path.exists(song):
+    if not MUSIC:
         return []
-    fade = f"apad,afade=t=out:st={DURATION - 1.6:.2f}:d=1.6"
+    if not os.path.exists(song):
+        print(f"No {MUSIC} next to rose.py, so the video will be silent")
+        return []
+    fade = f"afade=t=in:d=0.3,volume=0.85,apad,afade=t=out:st={DURATION - 1.6:.2f}:d=1.6"
     return ["-ss", str(MUSIC_START), "-i", song, "-map", "0:v", "-map", "1:a", "-af", fade,
             "-c:a", "aac", "-b:a", "192k", "-t", f"{int(DURATION * FPS) / FPS:.3f}"]
 
